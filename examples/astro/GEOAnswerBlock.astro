@@ -1,0 +1,49 @@
+---
+/**
+ * GEOAnswerBlock — a direct-answer block for generative answer engines.
+ *
+ * Pattern: question as the heading, then a one-sentence direct answer, then
+ * supporting detail, then the basis for the claim. Generative engines quote
+ * the direct answer, so it must stand alone without the surrounding page.
+ *
+ * The `basis` line is what keeps this honest — every answer states where it
+ * comes from, so a reader (or a model) can tell a sourced statement from a
+ * marketing assertion. Answers that cannot cite a basis must not be added
+ * here; they belong in the body copy, not in a quotable block.
+ */
+interface Answer {
+  h2: string;
+  answer: string;
+  detail: string;
+  basis: string;
+}
+
+interface Props {
+  answers: Answer[];
+  heading: string;
+  intro?: string;
+}
+
+const {answers, heading, intro} = Astro.props;
+---
+
+<section class="section geo" id="answers" aria-labelledby="answers-heading">
+  <p class="eyebrow">Straight answers</p>
+  <h2 id="answers-heading">{heading}</h2>
+  {intro && <p>{intro}</p>}
+
+  <div class="geo__grid">
+    {
+      answers.map((item) => (
+        <article class="geo__answer">
+          <h3>{item.h2}</h3>
+          <p class="geo__direct">{item.answer}</p>
+          <p class="geo__detail">{item.detail}</p>
+          <p class="geo__basis">
+            <strong>Basis:</strong> {item.basis}
+          </p>
+        </article>
+      ))
+    }
+  </div>
+</section>
